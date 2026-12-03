@@ -1,0 +1,112 @@
+rules_version = '2';
+
+// Echoes — Firestore security rules.
+// Deploy with:  firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isEmotion(e) {
+      return e in ['love', 'nostalgia', 'joy', 'grief', 'hope', 'solitude', 'wonder'];
+    }
+
+    function validLocation(l) {
+      return l is map
+        && l.keys().hasOnly(['name', 'city', 'latitude', 'longitude'])
+        && l.name is string && l.name.size() > 0 && l.name.size() <= 80
+        && l.city is string && l.city.size() <= 80
+        && l.latitude is number && l.latitude >= -90 && l.latitude <= 90
+        && l.longitude is number && l.longitude >= -180 && l.longitude <= 180;
+    }
+
+    function validEcho(d) {
+      return d.keys().hasOnly([
+          'title', 'story', 'teaser', 'emotion', 'location', 'memoryDate',
+          'isProximityLocked', 'unlockRadiusMeters', 'authorId', 'createdAt', 'photos'
+        ])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 80
+        && d.story is string && d.story.size() >= 20 && d.story.size() <= 1500
+        && d.teaser is string && d.teaser.size() <= 200
+        && isEmotion(d.emotion)
+        && validLocation(d.location)
+        && (d.memoryDate == null || (d.memoryDate is string && d.memoryDate.size() <= 40))
+        && d.isProximityLocked is bool
+        && d.unlockRadiusMeters == 100
+        && (!('photos' in d) || (d.photos is list && d.photos.size() <= 4));
+    }
+
+    // Public echoes: anyone may read; only the signed-in author may write.
+    match /echoes/{echoId} {
+      allow read: if true;
+
+      allow create: if signedIn()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.createdAt == request.time
+        && validEcho(request.resource.data);
+
+      allow update: if signedIn()
+        && resource.data.authorId == request.auth.uid
+        && request.resource.data.authorId == resource.data.authorId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && validEcho(request.resource.data);
+
+      allow delete: if signedIn() && resource.data.authorId == request.auth.uid;
+    }
+
+    // Compressed photo data (base64 JPEG), one document per photo.
+    match /photos/{photoId} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['data', 'w', 'h', 'authorId', 'createdAt'])
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 900000
+        && request.resource.data.w is number && request.resource.data.h is number
+        && request.resource.data.createdAt == request.time;
+      allow delete: if signedIn() && resource.data.authorId == request.auth.uid;
+    }
+
+    // Likes and comments — anyone can read; each person writes only their own.
+    match /reactions/{echoId} {
+      match /likes/{uid} {
+        allow read: if true;
+        allow create: if signedIn() && request.auth.uid == uid
+          && request.resource.data.keys().hasOnly(['createdAt'])
+          && request.resource.data.createdAt == request.time;
+        allow delete: if signedIn() && request.auth.uid == uid;
+      }
+      match /comments/{commentId} {
+        allow read: if true;
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['text', 'authorId', 'createdAt'])
+          && request.resource.data.authorId == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+          && request.resource.data.createdAt == request.time;
+        allow delete: if signedIn() && resource.data.authorId == request.auth.uid;
+      }
+    }
+
+    // Each person's private saved list.
+    match /users/{uid}/saved/{echoId} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['savedAt'])
+        && request.resource.data.savedAt == request.time;
+    }
+
+    // Write-only report queue. Nobody can read it from the client.
+    match /reports/{reportId} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['echoId', 'reason', 'reporterId', 'createdAt'])
+        && request.resource.data.reporterId == request.auth.uid
+        && request.resource.data.echoId is string
+        && request.resource.data.reason in ['personal-information', 'harassment', 'inappropriate', 'spam', 'other']
+        && request.resource.data.createdAt == request.time;
+      allow read, update, delete: if false;
+    }
+  }
+}
