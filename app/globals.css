@@ -1,0 +1,343 @@
+@import "tailwindcss";
+
+/* Dark mode follows the data-theme attribute set before first paint. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ==========================================================================
+   Echoes design tokens — one palette, two moods.
+   ========================================================================== */
+
+:root,
+[data-theme="light"] {
+  --bg: #f6f2ea; /* aged ivory, lifted */
+  --surface: #fffdf8;
+  --surface-2: #efe8da;
+  --surface-3: #e6dcc8;
+  --line: rgba(34, 43, 37, 0.12);
+  --line-strong: rgba(34, 43, 37, 0.22);
+  --fg: #1b211d;
+  --muted: #5d665d;
+  --accent-text: #8a5f24; /* amber, darkened for text on light */
+  --like: #c2473b;
+  --danger: #a3372b;
+  --scrim: rgba(20, 25, 23, 0.55);
+  --shadow: 0 1px 2px rgba(20, 25, 23, 0.06), 0 8px 24px -12px rgba(20, 25, 23, 0.18);
+
+  --emo-love: #83504a;
+  --emo-nostalgia: #7a5726;
+  --emo-joy: #6e5b12;
+  --emo-grief: #5a526d;
+  --emo-hope: #465f43;
+  --emo-solitude: #3f5866;
+  --emo-wonder: #5e5546;
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #141917; /* midnight charcoal */
+  --surface: #1a201c;
+  --surface-2: #222b25; /* deep forest */
+  --surface-3: #303b33; /* moss */
+  --line: rgba(240, 233, 219, 0.1);
+  --line-strong: rgba(240, 233, 219, 0.2);
+  --fg: #f0e9db;
+  --muted: #9aa294;
+  --accent-text: #d5ae78;
+  --like: #e0897c;
+  --danger: #e0a497;
+  --scrim: rgba(8, 10, 9, 0.7);
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 32px -16px rgba(0, 0, 0, 0.7);
+
+  --emo-love: #d9a096;
+  --emo-nostalgia: #d5ae78;
+  --emo-joy: #ebd27f;
+  --emo-grief: #ada5be;
+  --emo-hope: #a3bc9c;
+  --emo-solitude: #93a9ba;
+  --emo-wonder: #f1e8d4;
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-accent-text: var(--accent-text);
+  --color-like: var(--like);
+  --color-danger: var(--danger);
+
+  --font-sans: var(--font-inter), Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+@theme {
+  /* Fixed brand palette */
+  --color-midnight: #141917;
+  --color-forest: #222b25;
+  --color-moss: #303b33;
+  --color-amber: #d5ae78;
+  --color-amber-hover: #e2c08f;
+  --color-ivory: #f0e9db;
+  --color-sage: #8c9b89;
+  --color-rose: #9b807a;
+  --color-water: #202f33;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --breakpoint-desk: 900px;
+}
+
+:root {
+  --rail-w: 76px;
+  --nav-h: 56px;
+  --top-h: 0px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --film-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>");
+}
+
+@media (min-width: 900px) {
+  :root {
+    --nav-h: 0px;
+  }
+}
+
+@media (min-width: 1280px) {
+  :root {
+    --rail-w: 244px;
+  }
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
+html,
+body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior: none;
+}
+
+body {
+  overflow: hidden;
+  transition: background-color 200ms ease;
+}
+
+::selection {
+  background: rgba(213, 174, 120, 0.4);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Barely-there film grain in dark mode only. */
+[data-theme="dark"] .film-grain::after {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  z-index: 60;
+  pointer-events: none;
+  background-image: var(--film-grain);
+  opacity: 0.035;
+  mix-blend-mode: overlay;
+}
+
+/* ==========================================================================
+   Utilities
+   ========================================================================== */
+
+@utility card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+@utility glass {
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  border: 1px solid var(--line);
+}
+
+@utility btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 10px;
+  background: var(--color-amber);
+  color: #141917;
+  font-weight: 600;
+  font-size: 14px;
+  transition: background-color 150ms ease, opacity 150ms ease;
+  &:hover {
+    background: var(--color-amber-hover);
+  }
+  &:disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+}
+
+@utility btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--fg);
+  font-weight: 600;
+  font-size: 14px;
+  transition: background-color 150ms ease;
+  &:hover {
+    background: var(--surface-3);
+  }
+  &:disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+}
+
+@utility icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  color: var(--fg);
+  transition: background-color 150ms ease, color 150ms ease, transform 120ms ease;
+  &:hover {
+    background: color-mix(in srgb, var(--fg) 7%, transparent);
+  }
+  &:active {
+    transform: scale(0.92);
+  }
+}
+
+@utility field {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--fg);
+  padding: 10px 12px;
+  font-size: 15px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+  &::placeholder {
+    color: var(--muted);
+    opacity: 0.8;
+  }
+  &:focus {
+    outline: none;
+    border-color: var(--accent-text);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-amber) 25%, transparent);
+  }
+}
+
+@utility label-sm {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  letter-spacing: 0.01em;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   Map
+   ========================================================================== */
+
+.echo-map {
+  background: var(--bg);
+}
+
+.echo-map .maplibregl-ctrl-attrib {
+  background: color-mix(in srgb, var(--surface) 80%, transparent) !important;
+  color: var(--muted);
+  font-family: var(--font-sans);
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 6px 0 0 0;
+}
+
+.echo-map .maplibregl-ctrl-attrib a {
+  color: var(--muted);
+}
+
+.echo-map .maplibregl-ctrl-bottom-right {
+  bottom: calc(var(--nav-h) + var(--safe-bottom));
+}
+
+.map-stage {
+  transition: opacity 300ms var(--ease-out-soft);
+}
+
+.map-stage[data-mode="hidden"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Motion
+   ========================================================================== */
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.crosshair-pulse {
+  animation: pulse-soft 2.6s ease-in-out infinite;
+}
+
+/* The glowing orb used as every anonymous avatar. */
+.orb {
+  position: relative;
+  border-radius: 999px;
+  background: radial-gradient(circle at 50% 50%, #fff8ec 0 14%, var(--orb) 34%, color-mix(in srgb, var(--orb) 25%, transparent) 70%, transparent 72%);
+  box-shadow: 0 0 14px -2px color-mix(in srgb, var(--orb) 70%, transparent);
+}
+
+[data-theme="light"] .orb {
+  background: radial-gradient(circle at 50% 50%, #fff8ec 0 12%, var(--orb) 30%, color-mix(in srgb, var(--orb) 55%, #141917 10%) 68%, transparent 70%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
