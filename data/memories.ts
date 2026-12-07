@@ -316,6 +316,24 @@ seeds.push({
     "Nobody warned me that in December the street lamps here come on at three in the afternoon. I walked out of a lecture into this lane and every window was already glowing, like the whole old town had decided to light candles for me.\n\nI stood by the railing with the bicycles for a long time. A man walked past with his shopping and didn't look up once. I think that's when I understood people actually live here, in a place I'd only seen on postcards.",
 });
 
+// A real memory from the person who made Echoes — not fictional.
+seeds.push({
+  id: "echo-last-study-session",
+  title: "My last study session.",
+  place: "Espresso House, near T-Centralen",
+  lat: 59.33185,
+  lng: 18.06105,
+  emotion: "nostalgia",
+  memoryDate: "December 2026",
+  createdAt: "2026-12-07T19:44:00Z",
+  photos: [{ src: "/demo/espresso-house.jpg", w: 900, h: 1200 }],
+  isProximityLocked: false,
+  isDemo: false,
+  teaser: "One last afternoon of studying before leaving Stockholm.",
+  story:
+    "My last study session in Stockholm. I came here with my laptop and a long list of things to finish before I leave, and mostly I just sat and looked around: the coffee tree in the middle of the room, the big clock on the wall, everyone bent over their screens the same way I was.\n\nI had a blast studying abroad here. I arrived in August not knowing anyone, not knowing which side of the escalator to stand on, and somehow this city became mine. The dark afternoons, the fika breaks, the walks home over the water. I'm going to miss Stockholm more than I know how to say.\n\nWhen I finally packed up, I almost left my keys on the table. Maybe part of me was looking for a reason to come back.",
+});
+
 const DEMO_RADIUS = 100;
 
 export const DEMO_MEMORIES: Memory[] = seeds.map(({ place, lat, lng, isDemo, ...rest }) => ({
